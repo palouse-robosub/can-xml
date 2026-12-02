@@ -15,7 +15,6 @@ Could be any data. You need to read the relevant code (if the ID is currently in
 and figure out what it is sending. If you want to add a new data type it would be
 greatly appreciated if you make a PR to the repo or open an issue.
 ### Version
-### State
 A four byte message where the three least significant bytes are version
 numbers (least significant byte is the least significant version number, etc.)
 
@@ -30,6 +29,8 @@ code:
 | 3   | Single version component greater than 255         |
 | 4   | Empty version component                           |
 | 5   | Greater or fewer than three components of version |
+### State
+TODO
 ### Bool
 Least-significant-bit will be 0 for false and 1 for true
 ### UInt32
