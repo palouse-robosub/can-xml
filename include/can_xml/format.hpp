@@ -23,7 +23,7 @@ template <typename T>
 T convert(const uint8_t* data, size_t length) {
     if (length < sizeof(T))
         std::invalid_argument("length of byte array is smaller than specified type size!");
-    T result{}; // reinterpret as specdified type
+    T result{}; // reinterpret as specified type
     std::memcpy(&result, data, sizeof(T));
     return result;
 }
@@ -39,7 +39,7 @@ inline std::string format(const Frame& frame, can_xml::MessageDataType type) {
     case can_xml::MessageDataType::UInt32:      return std::to_string(convert<uint32_t>(frame.data, frame.len));
     case can_xml::MessageDataType::Int32:       return std::to_string(convert<int32_t>(frame.data, frame.len));
     case can_xml::MessageDataType::Float32:     return std::to_string(convert<float>(frame.data, frame.len));
-    default: throw std::invalid_argument("unhandeled can message type");
+    default: throw std::invalid_argument("unhandled can message type");
     }
 }
 
