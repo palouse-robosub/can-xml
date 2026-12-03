@@ -9,7 +9,7 @@ namespace can_xml {
 // Handle raw bytes for printing
 [[maybe_unused]] std::string format_bytes(const uint8_t* data, size_t length) {
     std::stringstream stream;
-    if (!length)
+    if (length == 0)
         return stream.str();
     stream << std::hex << std::setfill('0') << std::setw(2) << data[0]; // pad with at 2 '0's and interpret numbers as hex
     for (size_t i = 1; i < length; ++i)
