@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 project(can_xml LANGUAGES CXX)
 
-
 #if(NOT tinyxml2_FOUND)
 #  include(FetchContent)
 #
@@ -40,6 +39,7 @@ add_library(${PROJECT_NAME} SHARED
   ${CMAKE_CURRENT_SOURCE_DIR}/src/xml_parse.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/xml_parse_extern.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/common.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/format.cpp
 )
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
@@ -60,6 +60,7 @@ install(TARGETS ${PROJECT_NAME} EXPORT ${PROJECT_NAME}Targets
 install(FILES
   include/can_xml/common.hpp
   include/can_xml/xml_parse_extern.hpp
+  include/can_xml/format.hpp
   DESTINATION ${CAN_XML_INCLUDEDIR}/can_xml
 )
 
