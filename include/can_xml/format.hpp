@@ -39,7 +39,7 @@ inline std::string format(const Frame& frame, can_xml::MessageDataType type) {
     case can_xml::MessageDataType::UInt32:      return std::to_string(convert<uint32_t>(frame.data, frame.len));
     case can_xml::MessageDataType::Int32:       return std::to_string(convert<int32_t>(frame.data, frame.len));
     case can_xml::MessageDataType::Float32:     return std::to_string(convert<float>(frame.data, frame.len));
-    default: throw std::invalid_argument("Unhandled can message type");
+    default: throw std::invalid_argument("Unhandled can message type!");
     }
 }
 

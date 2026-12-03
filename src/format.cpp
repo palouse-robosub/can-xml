@@ -19,14 +19,14 @@ namespace can_xml {
 
 // Format version data for printing, handle version error codes. Assumes little-endian, i.e. LSB first.
 [[maybe_unused]] std::string format_version(const uint8_t* data) {
-    if (data[3]] == 0xFF) { // version error code
+    if (data[3] == 0xFF) { // version error code
         switch (data[0]) {
-        case 0x1U: throw std::runtime_error("Invalid length, prefix, or trailing separator");
-        case 0x2U: throw std::runtime_error("Non-digit character in a component");
-        case 0x3U: throw std::runtime_error("Component exceeds 255");
-        case 0x4U: throw std::runtime_error("Empty component");
-        case 0x5U: throw std::runtime_error("Component count is not three");
-        default: throw std::runtime_error("Unknown version error code");
+        case 0x1U: throw std::runtime_error("Invalid length, prefix, or trailing separator!");
+        case 0x2U: throw std::runtime_error("Non-digit character in a component!");
+        case 0x3U: throw std::runtime_error("Component exceeds 255!");
+        case 0x4U: throw std::runtime_error("Empty component!");
+        case 0x5U: throw std::runtime_error("Component count is not three!");
+        default: throw std::runtime_error("Unknown version error code!");
         }
     }
     std::stringstream stream;
@@ -47,7 +47,7 @@ namespace can_xml {
     case 4:  return "TELEOP";   break;
     case 5:  return "DISABLED"; break;
     case 6:  return "FAULT";    break;
-    default: throw std::invalid_argument("Unhandled state");
+    default: throw std::invalid_argument("Unhandled state!");
     }
 }
 

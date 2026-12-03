@@ -2,7 +2,7 @@
 <package format="3">
     <name>can_xml</name>
     <version>1.0.0</version>
-    <license></license>
+    <license>Unlicense</license>
     <description>
         Parser for the xml format used in guppy to expose CAN IDs and ID metadata.
     </description>
