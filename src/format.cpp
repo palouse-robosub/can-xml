@@ -19,7 +19,7 @@ namespace can_xml {
 
 // Format version data for printing, handle version error codes. Assumes little-endian, i.e. LSB first.
 [[maybe_unused]] std::string format_version(const uint8_t* data) {
-    if (data[3]] == 0xFF) { // version error code
+    if (data[3] == 0xFF) { // version error code
         switch (data[0]) {
         case 0x1U: throw std::runtime_error("Invalid length, prefix, or trailing separator!");
         case 0x2U: throw std::runtime_error("Non-digit character in a component!");
