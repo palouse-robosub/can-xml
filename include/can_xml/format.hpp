@@ -18,7 +18,7 @@ std::string format_version(const uint8_t* data);
 // Return the string representation of the state
 std::string format_state(uint8_t state);
 
-// Convert an array of raw bytes into a specific type, the length of the array must be at least the size of the type
+// Convert an array of raw bytes into a specific type, the length of the array must be exactly the size of the type
 template <typename T>
 T convert(const uint8_t* data, size_t length) {
     if (length != sizeof(T))
