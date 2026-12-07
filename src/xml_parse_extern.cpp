@@ -11,7 +11,7 @@ std::vector<CANIDMeta> parse_xml(const std::filesystem::path& file) {
     tinyxml2::XMLDocument document;
     const auto result = document.LoadFile(file.string().c_str());
     if (result != tinyxml2::XML_SUCCESS)
-        throw std::runtime_error("failed to load can id file '" + file.string() + "', " + document.ErrorStr());
+        throw std::runtime_error("Failed to load can id file '" + file.string() + "', " + document.ErrorStr());
     return parse_xml(document.RootElement());
 }
 

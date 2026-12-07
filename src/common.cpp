@@ -11,7 +11,6 @@ std::ostream& operator<<(std::ostream& stream, const CANID& id) {
         << std::bitset<3>(id.id);
 }
 
-
 std::ostream& operator<<(std::ostream& stream, const MessageDataType& data_type) {
     stream << "MessageDataType::";
     switch (data_type) {

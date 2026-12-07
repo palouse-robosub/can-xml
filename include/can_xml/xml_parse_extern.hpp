@@ -12,4 +12,4 @@ std::vector<CANIDMeta> parse_xml(const std::filesystem::path& root);
 
 }
 
-#endif // CAN_XML_XML_PARSE_ENTERN_HPP
+#endif // CAN_XML_XML_PARSE_EXTERN_HPP
