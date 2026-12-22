@@ -1,8 +1,9 @@
-
 #include "can_xml/xml_parse.hpp"
 
+#include <tinyxml2.h>
 #include <iostream>
 #include <string>
+#include <system_error>
 
 using tinyxml2::XMLElement;
 
@@ -157,6 +158,9 @@ std::vector<CANIDMeta> parse_xml(XMLElement* root) {
         bool ros_publish = read_optional_bool_attribute(
             can_id, "ros-publish", true, closest_id_name
         );
+        bool extended_format = read_optional_bool_attribute(
+            can_id, "extended-frame", true, closest_id_name
+        );
         MessageDataType data_type = read_message_type(
             can_id, MessageDataType::Unspecified, closest_id_name
         );
@@ -166,6 +170,7 @@ std::vector<CANIDMeta> parse_xml(XMLElement* root) {
             .id = determine_can_id(device_id, sub_id),
             .name = name,
             .ros_publish = ros_publish,
+            .extended_format = extended_format,
             .data_type = data_type,
             }
         );
@@ -174,6 +179,14 @@ std::vector<CANIDMeta> parse_xml(XMLElement* root) {
     }
 
     return can_ids;
+}
+
+std::vector<CANIDMeta> parse_xml(const std::string_view content) {
+    tinyxml2::XMLDocument document;
+    auto error = document.Parse(content.data());
+    if (error != tinyxml2::XMLError::XML_SUCCESS)
+        throw std::system_error(static_cast<int>(error), std::generic_category(), "Failed to parse xml!");
+    return parse_xml(document.RootElement());
 }
 
 } // namespace can_xml

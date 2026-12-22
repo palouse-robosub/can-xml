@@ -9,7 +9,7 @@ namespace can_xml {
 
 using can_size_t = uint32_t;
 
-enum class MessageDataType {
+enum class MessageDataType : uint8_t {
     Unspecified,
     Version,
     State,
@@ -26,7 +26,7 @@ struct CANID {
 struct CANIDMeta {
     CANID id;
     std::string name;
-    bool ros_publish;
+    bool ros_publish, extended_format;
     MessageDataType data_type;
 };
 

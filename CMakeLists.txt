@@ -1,16 +1,11 @@
 cmake_minimum_required(VERSION 3.23)
-project(can_xml LANGUAGES CXX)
+project(can_xml LANGUAGES C CXX)
 
-#if(NOT tinyxml2_FOUND)
-#  include(FetchContent)
-#
-#  FetchContent_Declare(
-#    tinyxml2
-#    GIT_REPOSITORY https://github.com/leethomason/tinyxml2.git
-#    GIT_TAG 9148bdf719e997d1f474be6bcc7943881046dba1
-#  )
-#  FetchContent_MakeAvailable(tinyxml2)
-#endif()
+function(enable_warnings target)
+  target_compile_options(${target} PRIVATE
+    $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-Wall;-Wextra;-Wpedantic>
+  )
+endfunction()
 
 find_package(tinyxml2 CONFIG QUIET)
 if(NOT tinyxml2_FOUND)
@@ -30,38 +25,44 @@ else()
   set(CAN_XML_LIBDIR ${CMAKE_INSTALL_LIBDIR})
   set(CAN_XML_INCLUDEDIR ${CMAKE_INSTALL_INCLUDEDIR})
   set(CAN_XML_BINDIR ${CMAKE_INSTALL_BINDIR})
-  set(CAN_XML_DATADIR ${CMAKE_INSTALL_BINDIR})
+  set(CAN_XML_DATADIR ${CMAKE_INSTALL_DATADIR})
 endif()
 
 # public library for guppy ros
 
-add_library(${PROJECT_NAME} SHARED
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/xml_parse.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/xml_parse_extern.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/common.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/format.cpp
-)
-add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+set(CAN_XML_LIB can_xml_lib)
 
-target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
-target_include_directories(${PROJECT_NAME} PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:${CAN_XML_INCLUDEDIR}>
+add_library(${CAN_XML_LIB} SHARED)
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${CAN_XML_LIB})
+target_compile_features(${CAN_XML_LIB} PUBLIC cxx_std_20)
+set_target_properties(${CAN_XML_LIB} PROPERTIES
+  OUTPUT_NAME can_xml
+  EXPORT_NAME can_xml
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE
-  $<BUILD_INTERFACE:tinyxml2::tinyxml2>
+enable_warnings(${CAN_XML_LIB})
+target_sources(${CAN_XML_LIB}
+  PRIVATE
+    src/common.cpp
+    src/format.cpp
+    src/xml_parse.cpp
+  PUBLIC
+    FILE_SET HEADERS
+    BASE_DIRS include
+    FILES
+      include/can_xml/common.hpp
+      include/can_xml/format.hpp
+      include/can_xml/xml_parse.hpp
 )
-
-install(TARGETS ${PROJECT_NAME} EXPORT ${PROJECT_NAME}Targets
+target_link_libraries(${CAN_XML_LIB}
+  PRIVATE
+    tinyxml2::tinyxml2
+)
+install(TARGETS ${CAN_XML_LIB} EXPORT ${CAN_XML_LIB}Targets
   ARCHIVE DESTINATION ${CAN_XML_LIBDIR}
   LIBRARY DESTINATION ${CAN_XML_LIBDIR}
   RUNTIME DESTINATION ${CAN_XML_BINDIR}
-)
-install(FILES
-  include/can_xml/common.hpp
-  include/can_xml/xml_parse_extern.hpp
-  include/can_xml/format.hpp
-  DESTINATION ${CAN_XML_INCLUDEDIR}/can_xml
+  FILE_SET HEADERS
+    DESTINATION ${CAN_XML_INCLUDEDIR}
 )
 
 # optional code generation
@@ -86,11 +87,9 @@ if(CAN_XML_GENERATE)
   add_executable(can_generator
     ${CMAKE_CURRENT_BINARY_DIR}/can_generator_replaced.cpp
   )
-  target_compile_options(can_generator PRIVATE
-    $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-Wall;-Wextra;-Wpedantic>
-  )
+  enable_warnings(can_generator)
   target_link_libraries(can_generator PRIVATE
-    ${PROJECT_NAME}
+    ${CAN_XML_LIB}
     tinyxml2::tinyxml2
   )
 
@@ -122,15 +121,80 @@ add_executable(can_generator_ide EXCLUDE_FROM_ALL
 )
 target_link_libraries(can_generator_ide
   PRIVATE
-    ${PROJECT_NAME}
+    ${CAN_XML_LIB}
     tinyxml2::tinyxml2
 )
 
 if(ament_cmake_FOUND)
+  find_package(rosidl_default_generators REQUIRED)
+  find_package(rclcpp REQUIRED)
+  find_package(rclcpp_components REQUIRED)
+  find_package(ament_index_cpp REQUIRED)
+
+  rosidl_generate_interfaces(${PROJECT_NAME}
+    "msg/CANMetadataList.msg"
+    "msg/CANMetadata.msg"
+    "msg/MessageDataType.msg"
+  )
+  rosidl_get_typesupport_target(cpp_typesupport_target
+    ${PROJECT_NAME}
+    rosidl_typesupport_cpp
+  )
+
+  target_link_libraries(${CAN_XML_LIB}
+    PUBLIC
+      ${cpp_typesupport_target}
+  )
+  target_sources(${CAN_XML_LIB}
+    PRIVATE
+      src/convert.cpp
+    PUBLIC
+      FILE_SET HEADERS
+      FILES
+        include/can_xml/convert.hpp
+  )
+
+  add_library(metadata_publisher_component SHARED)
+  add_library(${PROJECT_NAME}::metadata_publisher_component ALIAS metadata_publisher_component)
+  target_compile_features(metadata_publisher_component PUBLIC cxx_std_17)
+  set_target_properties(metadata_publisher_component PROPERTIES
+    EXPORT_NAME metadata_publisher_component
+  )
+  enable_warnings(metadata_publisher_component)
+  target_sources(metadata_publisher_component
+    PRIVATE
+      src/publisher.cpp
+    PUBLIC
+      FILE_SET HEADERS
+      BASE_DIRS include
+      FILES
+        include/can_xml/publisher.hpp
+  )
+  target_link_libraries(metadata_publisher_component
+    PRIVATE
+      ${CAN_XML_LIB}
+      ${cpp_typesupport_target}
+      rclcpp::rclcpp
+      rclcpp_components::component
+      ament_index_cpp::ament_index_cpp
+  )
+  rclcpp_components_register_node(metadata_publisher_component
+    PLUGIN "can_xml::MetadataPublisher"
+    EXECUTABLE metadata_publisher_node
+  )
+  install(TARGETS metadata_publisher_component EXPORT ${CAN_XML_LIB}Targets
+    ARCHIVE DESTINATION lib
+    LIBRARY DESTINATION lib
+    RUNTIME DESTINATION bin
+    FILE_SET HEADERS DESTINATION include
+  )
+
   ament_index_register_resource(can_ids
     CONTENT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/resource/can-ids.xml
   )
-  ament_export_targets(${PROJECT_NAME}Targets HAS_LIBRARY_TARGET)
+
+  ament_export_targets(${CAN_XML_LIB}Targets HAS_LIBRARY_TARGET)
+  ament_export_dependencies(rosidl_default_runtime)
   ament_package()
 else()
   install(EXPORT ${PROJECT_NAME}Targets
